@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${mode == 'edit' ? 'Modifier Article' : 'Nouvel Article'})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i th:class="'bi bi-' + ${mode == 'edit' ? 'pencil' : 'plus-circle'}"></i>
+                    <span th:text="${mode == 'edit' ? 'Modifier' : 'Créer'} + ' un Article'">Créer un Article</span>
+                </h5>
+            </div>
+            <div class="card-body">
+                <div th:if="${erreur}" class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <span th:text="${erreur}">Erreur</span>
+                </div>
+
+                <form method="post" th:action="@{/articles/save}" th:object="${article}">
+                    <input type="hidden" th:field="*{id}" th:if="${mode == 'edit'}">
+
+                    <div class="mb-3">
+                        <label class="form-label">Description *</label>
+                        <input type="text" th:field="*{description}" class="form-control" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Prix (dh) *</label>
+                        <input type="number" th:field="*{prix}" class="form-control" required
+                               min="0" step="0.01">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Date d'expiration</label>
+                        <input type="date" th:field="*{dateExpiration}" class="form-control">
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Quantité en stock *</label>
+                        <input type="number" th:field="*{quantiteStock}" class="form-control"
+                               required min="0">
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg"></i> Enregistrer
+                        </button>
+                        <a th:href="@{/articles}" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-lg"></i> Annuler
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

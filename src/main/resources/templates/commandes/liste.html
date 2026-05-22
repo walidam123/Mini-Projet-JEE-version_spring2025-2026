@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head((${#authorization.expression('hasRole(''ADMIN'')')} ? 'Toutes les Commandes' : 'Mes Commandes'))}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<h2>
+    <i class="bi bi-receipt"></i>
+    <span sec:authorize="hasRole('ADMIN')">Toutes les Commandes du Système</span>
+    <span sec:authorize="!hasRole('ADMIN')">Mes Commandes</span>
+</h2>
+
+<!-- Messages -->
+<div th:if="${success}" class="alert alert-success alert-dismissible fade show mt-3">
+    <i class="bi bi-check-circle-fill me-2"></i>
+    <span th:text="${success}">Succès</span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+
+<div th:if="${erreur}" class="alert alert-danger alert-dismissible fade show mt-3">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+    <span th:text="${erreur}">Erreur</span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+
+<div class="card mt-4">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+            <tr>
+                <th>N° Commande</th>
+                <th sec:authorize="hasRole('ADMIN')">Client</th>
+                <th>Date</th>
+                <th>Statut</th>
+                <th class="text-end">Total</th>
+                <th class="text-center">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="cmd : ${commandes}">
+                <td><strong th:text="'#' + ${cmd.id}">#1</strong></td>
+                <td sec:authorize="hasRole('ADMIN')" th:text="${cmd.utilisateur.username}">client1</td>
+                <td th:text="${#temporals.format(cmd.dateCommande, 'dd/MM/yyyy HH:mm')}">01/01/2024</td>
+                <td>
+                    <span th:if="${cmd.statut.name() == 'VALIDEE'}" class="badge bg-success">
+                        <i class="bi bi-check-lg"></i> Validée
+                    </span>
+                    <span th:if="${cmd.statut.name() == 'ANNULEE'}" class="badge bg-danger">
+                        <i class="bi bi-x-lg"></i> Annulée
+                    </span>
+                    <span th:if="${cmd.statut.name() == 'EN_COURS'}" class="badge bg-warning text-dark">
+                        <i class="bi bi-clock"></i> En cours
+                    </span>
+                </td>
+                <td class="text-end fw-bold"
+                    th:text="${#numbers.formatDecimal(cmd.total, 1, 2)} + ' dh'">0.00 dh</td>
+                <td class="text-center">
+                    <div class="btn-group align-items-center">
+                        <a th:href="@{/commandes/{id}(id=${cmd.id})}" class="btn btn-sm btn-outline-primary" title="Voir le détail">
+                            <i class="bi bi-eye"></i> Voir
+                        </a>
+
+                        <!-- Actions Admin -->
+                        <span sec:authorize="hasRole('ADMIN')" class="d-inline-flex gap-1 ms-1">
+                            <!-- Bouton Valider -->
+                            <form th:if="${cmd.statut.name() != 'VALIDEE'}" th:action="@{/commandes/valider/{id}(id=${cmd.id})}" method="post" class="d-inline" onsubmit="return confirm('Voulez-vous vraiment valider cette commande ?');">
+                                <button type="submit" class="btn btn-sm btn-success" title="Valider la commande">
+                                    <i class="bi bi-check-circle"></i> Valider
+                                </button>
+                            </form>
+
+                            <!-- Bouton Annuler -->
+                            <form th:if="${cmd.statut.name() != 'ANNULEE'}" th:action="@{/commandes/annuler/{id}(id=${cmd.id})}" method="post" class="d-inline" onsubmit="return confirm('Voulez-vous vraiment annuler cette commande ?');">
+                                <button type="submit" class="btn btn-sm btn-danger" title="Annuler la commande">
+                                    <i class="bi bi-x-circle"></i> Annuler
+                                </button>
+                            </form>
+                        </span>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div th:if="${#lists.isEmpty(commandes)}" class="card-body text-center py-5">
+        <i class="bi bi-receipt display-4 text-muted"></i>
+        <p class="text-muted mt-2">Aucune commande passée</p>
+        <a th:href="@{/articles}" class="btn btn-primary">
+            <i class="bi bi-shop"></i> Découvrir le catalogue
+        </a>
+    </div>
+</div>
+</body>
+</html>

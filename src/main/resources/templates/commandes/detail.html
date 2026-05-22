@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Détail Commande')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-receipt"></i> Commande #<span th:text="${commande.id}">1</span></h5>
+                <span th:if="${commande.statut.name() == 'VALIDEE'}" class="badge bg-success">
+                        <i class="bi bi-check-lg"></i> Validée
+                    </span>
+                <span th:if="${commande.statut.name() == 'ANNULEE'}" class="badge bg-danger">
+                        <i class="bi bi-x-lg"></i> Annulée
+                    </span>
+                <span th:if="${commande.statut.name() == 'EN_COURS'}" class="badge bg-warning text-dark">
+                        <i class="bi bi-clock"></i> En cours
+                    </span>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">
+                    <i class="bi bi-calendar"></i>
+                    <span th:text="${#temporals.format(commande.dateCommande, 'dd MMMM yyyy à HH:mm')}">Date</span>
+                    <span sec:authorize="hasRole('ADMIN')" class="ms-3">
+                        <i class="bi bi-person-fill text-primary"></i> Client : <strong th:text="${commande.utilisateur.username}">Client</strong>
+                    </span>
+                </p>
+
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>Article</th>
+                        <th class="text-center">Qté</th>
+                        <th class="text-end">Prix U.</th>
+                        <th class="text-end">Total</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="ligne : ${commande.lignes}">
+                        <td th:text="${ligne.article.description}">Description</td>
+                        <td class="text-center" th:text="${ligne.quantite}">1</td>
+                        <td class="text-end"
+                            th:text="${#numbers.formatDecimal(ligne.prixUnitaire, 1, 2)} + ' dh'">0.00 dh</td>
+                        <td class="text-end"
+                            th:text="${#numbers.formatDecimal(ligne.sousTotal, 1, 2)} + ' dh'">0.00 dh</td>
+                    </tr>
+                    </tbody>
+                    <tfoot class="table-group-divider">
+                    <tr class="table-primary">
+                        <td colspan="3" class="text-end"><strong>Total :</strong></td>
+                        <td class="text-end">
+                            <strong class="fs-5"
+                                    th:text="${#numbers.formatDecimal(commande.total, 1, 2)} + ' dh'">0.00 dh</strong>
+                        </td>
+                    </tr>
+                    </tfoot>
+                </table>
+
+                <div class="d-flex justify-content-between align-items-center mt-4">
+                    <a th:href="@{/commandes}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Retour aux commandes
+                    </a>
+
+                    <div sec:authorize="hasRole('ADMIN')" class="d-inline-flex gap-2">
+                        <!-- Bouton Valider -->
+                        <form th:if="${commande.statut.name() != 'VALIDEE'}" th:action="@{/commandes/valider/{id}(id=${commande.id})}" method="post" class="d-inline" onsubmit="return confirm('Voulez-vous vraiment valider cette commande ?');">
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-check-circle"></i> Valider la commande
+                            </button>
+                        </form>
+
+                        <!-- Bouton Annuler -->
+                        <form th:if="${commande.statut.name() != 'ANNULEE'}" th:action="@{/commandes/annuler/{id}(id=${commande.id})}" method="post" class="d-inline" onsubmit="return confirm('Voulez-vous vraiment annuler cette commande ?');">
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-x-circle"></i> Annuler la commande
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

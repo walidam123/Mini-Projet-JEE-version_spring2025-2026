@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Connexion')}"></head>
+<body>
+<div class="row justify-content-center">
+    <div class="col-md-5 col-lg-4">
+        <div class="card">
+            <div class="card-body p-4">
+                <div class="text-center mb-4">
+                    <i class="bi bi-shop-window display-4 text-primary"></i>
+                    <h4 class="mt-2">GestionMagasinEE</h4>
+                    <p class="text-muted">Connectez-vous pour continuer</p>
+                </div>
+
+                <div th:if="${param.error}" class="alert alert-danger alert-dismissible fade show">
+                    <i class="bi bi-exclamation-triangle-fill"></i> Identifiants incorrects
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <div th:if="${param.logout}" class="alert alert-success alert-dismissible fade show">
+                    <i class="bi bi-check-circle-fill"></i> Déconnexion réussie
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <form method="post" th:action="@{/login}">
+                    <div class="mb-3">
+                        <label class="form-label">Nom d'utilisateur</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-person"></i></span>
+                            <input type="text" name="username" class="form-control" required autofocus
+                                   placeholder="admin ou client1">
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Mot de passe</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                            <input type="password" name="password" class="form-control" required
+                                   placeholder="••••••">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-box-arrow-in-right"></i> Se connecter
+                    </button>
+                </form>
+
+                <hr class="my-4">
+                <div class="text-center text-muted small">
+                    <p class="mb-1"><strong>Comptes de test :</strong></p>
+                    <p class="mb-0">admin / admin123 (ADMIN)</p>
+                    <p class="mb-0">client1 / pass123 (USER)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
